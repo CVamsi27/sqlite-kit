@@ -1,0 +1,44 @@
+{
+  "name": "@veillelabs/sqlite-kit",
+  "version": "0.1.0",
+  "description": "Zero-dependency SQLite kit for Node's built-in node:sqlite: database lifecycle and pragmas, a versioned migration runner, transaction helpers, typed statement helpers and row mapping utilities.",
+  "keywords": [
+    "sqlite",
+    "node:sqlite",
+    "migrations",
+    "transactions",
+    "database",
+    "zero-dependency"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "node --test test/*.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.2"
+  }
+}
