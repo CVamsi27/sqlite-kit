@@ -14,12 +14,7 @@ function appliedVersions(db) {
         .all();
     return new Set(rows.map((row) => Number(row.version)));
 }
-/**
- * Applies the migrations that have not been applied yet, recording every
- * applied version in the `__migrations` table. Each migration runs inside its
- * own transaction: a failure rolls that migration back and rethrows.
- */
-export function runMigrations(db, migrations) {
+function orderedMigrations(migrations) {
     const ordered = [...migrations].sort((a, b) => a.version - b.version);
     const seen = new Set();
     for (const migration of ordered) {
@@ -31,6 +26,26 @@ export function runMigrations(db, migrations) {
         }
         seen.add(migration.version);
     }
+    return ordered;
+}
+/** Inspect just the supplied migrations without creating the ledger or running SQL. */
+export function planMigrations(db, migrations) {
+    const ordered = orderedMigrations(migrations);
+    const exists = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ? COLLATE NOCASE").get(MIGRATIONS_TABLE);
+    const done = exists ? appliedVersions(db) : new Set();
+    const plan = { pending: [], applied: [] };
+    for (const { version } of ordered) {
+        (done.has(version) ? plan.applied : plan.pending).push(version);
+    }
+    return plan;
+}
+/**
+ * Applies the migrations that have not been applied yet, recording every
+ * applied version in the `__migrations` table. Each migration runs inside its
+ * own transaction: a failure rolls that migration back and rethrows.
+ */
+export function runMigrations(db, migrations) {
+    const ordered = orderedMigrations(migrations);
     ensureMigrationsTable(db);
     const done = appliedVersions(db);
     const result = { applied: [], skipped: [] };

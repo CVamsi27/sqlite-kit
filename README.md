@@ -1,7 +1,5 @@
 # @veillelabs/sqlite-kit
 
-# @veillelabs/sqlite-kit
-
 Zero-dependency helpers for Node's built-in `node:sqlite`: database lifecycle
 and pragmas, a versioned migration runner, transaction helpers, typed statement
 helpers and row mapping utilities.
@@ -14,8 +12,13 @@ without adding a native dependency.
 
 ## Install
 
+The install command below pins a GitHub snapshot with compiled files. It does
+not include changes made after that commit. To test the current checkout, run
+`npm ci && npm run build && npm pack` here, then install the resulting tarball
+in your project.
+
 ```bash
-npm install @veillelabs/sqlite-kit
+npm install https://codeload.github.com/CVamsi27/sqlite-kit/tar.gz/c607dfd663961c11005796a42d05600159dac5b3
 ```
 
 Requires Node.js >= 22 (for `node:sqlite`). The package ships ESM only
@@ -97,6 +100,7 @@ const projects = getRows<{ id: string }>(db, "SELECT id FROM projects");
 
 | Export | Signature | Description |
 | --- | --- | --- |
+| `planMigrations` (source checkout) | `(db, migrations: readonly Migration[]) => MigrationPlan` | Lists applied and pending versions without writing to the database. |
 | `runMigrations` | `(db, migrations: readonly Migration[]) => MigrationResult` | Applies pending migrations in ascending `version` order. |
 | `MIGRATIONS_TABLE` | `"__migrations"` | Table that records applied versions (`version`, `name`, `applied_at`). |
 
@@ -106,6 +110,12 @@ that were created with `CREATE TABLE IF NOT EXISTS` statements work unchanged:
 the first run records version 1 (and later) as applied once the tables exist.
 
 `MigrationResult` reports `{ applied: number[]; skipped: number[] }`.
+
+For a read-only preview, call `planMigrations(db, migrations)`. On a fresh
+database, supplying versions 2 and 1 returns `{ pending: [1, 2], applied: [] }`.
+Only supplied versions appear. The preview rejects duplicate versions and
+does not execute or validate SQL. Another process may change the ledger
+before `runMigrations` starts.
 
 ### Statement helpers
 

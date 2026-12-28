@@ -97,3 +97,22 @@ test("runMigrations is a no-op for an empty migration list", () => {
   assert.deepEqual(result.skipped, []);
   db.close();
 });
+
+test("planMigrations previews ordered pending versions without writing even a ledger", async () => {
+  const { planMigrations } = await import("../src/index.ts");
+  const db = memory();
+  try {
+    db.exec("PRAGMA query_only=ON");
+    const reversed = [...schema].reverse();
+    assert.deepEqual(planMigrations(db, reversed), { pending: [1, 2], applied: [] });
+    assert.equal(db.prepare("SELECT * FROM sqlite_master").all().length, 0);
+    assert.deepEqual(reversed.map(m => m.version), [2, 1]);
+    db.exec("PRAGMA query_only=OFF");
+    runMigrations(db, schema.slice(0, 1));
+    db.exec("PRAGMA query_only=ON");
+    assert.deepEqual(planMigrations(db, reversed), { pending: [2], applied: [1] });
+    assert.throws(() => planMigrations(db, [...schema, ...schema]), /Duplicate/);
+  } finally {
+    db.close();
+  }
+});
