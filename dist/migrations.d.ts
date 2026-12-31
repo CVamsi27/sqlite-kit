@@ -15,6 +15,12 @@ export interface MigrationResult {
 }
 /** Table that records the migrations already applied to a database. */
 export declare const MIGRATIONS_TABLE = "__migrations";
+export interface MigrationPlan {
+    pending: number[];
+    applied: number[];
+}
+/** Inspect just the supplied migrations without creating the ledger or running SQL. */
+export declare function planMigrations(db: DatabaseSync, migrations: readonly Migration[]): MigrationPlan;
 /**
  * Applies the migrations that have not been applied yet, recording every
  * applied version in the `__migrations` table. Each migration runs inside its

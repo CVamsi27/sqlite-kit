@@ -7,6 +7,8 @@ export {
 } from "./database.ts";
 export {
   MIGRATIONS_TABLE,
+  planMigrations,
+  type MigrationPlan,
   runMigrations,
   type Migration,
   type MigrationResult,
